@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "network_check": {
+      "command": "node",
+      "args": ["${PLUGIN_ROOT}/dist/server.cjs"],
+      "cwd": "${PLUGIN_ROOT}",
+      "startup_timeout_sec": 12,
+      "tool_timeout_sec": 12
+    }
+  }
+}

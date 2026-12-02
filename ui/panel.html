@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Network Check</title><!--STYLE--></head>
+<body><main>
+  <header><h1>Network Check</h1><p class="muted">本机出口、DNS 和 IP 信誉</p></header>
+  <section class="controls">
+    <div class="actions">
+      <button id="full" type="button" disabled>开始完整检测</button>
+      <button id="local" type="button" disabled>仅本机检查</button>
+    </div>
+    <p id="status" role="status">正在连接本机检测服务…</p>
+    <p class="muted note">完整检测查询 Google、YouTube、GitHub 和 Claude 的域名，并连接 IP 回显、DNS 观测和信誉服务。仅本机检查不发外网探测。</p>
+  </section>
+  <section id="results" hidden aria-label="检测结果">
+    <div id="summary" class="summary"></div>
+    <nav class="actions report-actions" aria-label="报告操作">
+      <label class="toggle"><input id="reveal" type="checkbox"> 显示完整地址</label>
+      <button id="compare" type="button">对比上次</button>
+      <button id="export" type="button">导出 JSON</button>
+    </nav>
+    <div id="comparison" hidden class="card"></div>
+    <div id="output"></div>
+    <details id="baselineControls" hidden class="card"><summary>直连基准</summary>
+      <p class="muted">仅将你确认是在直连时采集的结果保存为基准。插件不会为你切换线路。</p>
+      <label class="toggle"><input type="checkbox" id="confirmDirect"> 我确认这份报告是在直连状态采集的</label>
+      <button type="button" id="baseline" disabled>保存为直连基准</button>
+      <p id="baselineStatus" role="status"></p>
+    </details>
+    <details id="exportPanel" hidden class="card"><summary>JSON 报告</summary>
+      <p class="muted">可以复制以下内容。报告按当前地址显示选项生成。</p>
+      <textarea id="json" readonly rows="8" aria-label="JSON 报告"></textarea>
+      <a id="download" download="network-check.json">下载 JSON</a>
+    </details>
+  </section>
+  <details id="policy" class="card">
+    <summary>检测与泄漏判定设置</summary>
+    <form id="settings">
+      <label>公网检测路径<select id="strategy"><option value="automatic">自动（检测到隧道时优先系统路由）</option><option value="system-route">按系统路由／TUN</option></select></label>
+      <p class="muted note">按系统路由不会使用显式 HTTP／PAC 代理。自动模式遇到无法识别的代理会停止联网检测。</p>
+      <label class="toggle"><input id="expectProxy" type="checkbox"> 预期公网流量通过代理</label>
+      <label class="toggle"><input id="blockIPv6" type="checkbox"> 预期阻止公网 IPv6</label>
+      <label>允许的 IPv6 出口<textarea id="ipv6Expected" rows="2" placeholder="可选，每行一个 IPv6 地址"></textarea></label>
+      <label>允许的 DNS 解析器<textarea id="dnsExpected" rows="2" placeholder="可选，每行一个 IPv4 或 IPv6 地址"></textarea></label>
+      <button id="save" type="submit" disabled>保存设置</button>
+      <p id="policyStatus" role="status"></p>
+    </form>
+  </details>
+</main><!--SCRIPT--></body>
+</html>

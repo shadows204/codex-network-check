@@ -1,0 +1,20 @@
+{
+  "name": "codex-network-check",
+  "version": "0.1.1",
+  "description": "Read-only local macOS network diagnostics, with an interactive Codex panel.",
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "Network Check",
+    "shortDescription": "在本机检查 IPv4、IPv6、DNS 和出口信誉",
+    "longDescription": "打开检测面板，一键检查本机网络、出口和泄漏风险。检测不会切换线路。",
+    "developerName": "Local tools",
+    "category": "Productivity",
+    "capabilities": [
+      "Read"
+    ],
+    "defaultPrompt": [
+      "打开 Network Check 检测面板"
+    ]
+  },
+  "mcpServers": "./.mcp.json"
+}

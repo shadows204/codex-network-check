@@ -1,0 +1,11 @@
+{
+  "name": "network-check-local",
+  "interface": { "displayName": "Network Check 本机" },
+  "plugins": [
+    {
+      "name": "codex-network-check",
+      "source": { "source": "local", "path": "./plugins/codex-network-check" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" }
+    }
+  ]
+}
