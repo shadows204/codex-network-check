@@ -1,6 +1,6 @@
 {
   "name": "codex-network-check",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Read-only local macOS network diagnostics, with an interactive Codex panel.",
   "requires_local_executor": true,
   "interface": {

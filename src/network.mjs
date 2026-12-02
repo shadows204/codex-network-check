@@ -241,6 +241,20 @@ export function parseReputation(provider, body, ip) {
     return { score: score(Number(matched[1]), provider === 'IP2Location' ? 99 : 100) };
   }
   const result = json(body);
+  if (provider === 'Net.Coffee') {
+    // The per-IP endpoint may omit an echoed address. Verify it whenever provided.
+    if (!result || result.success === false || (result.ip != null && canonicalIP(result.ip) !== ip)) return null;
+    const trust = score(result.trust_score);
+    if (trust == null) return null;
+    return {
+      score: trust, datacenter: flag(result.is_datacenter), proxy: flag(result.is_proxy),
+      vpn: flag(result.is_vpn), tor: flag(result.is_tor), abuse: flag(result.is_abuser),
+      region: [...new Set([result.country, result.region, result.city].map(label).filter(Boolean))].join(' · ') || null,
+      country: label(result.countryCode),
+      asn: typeof result.asn === 'number' ? 'AS' + result.asn : label(result.asn),
+      provider: label(result.asOrganization)
+    };
+  }
   if (!result || canonicalIP(result.ip) !== ip || result.success === false) return null;
   if (provider === 'FFraud') return {
     score: score(result.fraud_score), datacenter: flag(result.hosting),
@@ -263,7 +277,8 @@ const providers = [
   ['IP2Location', ip => 'https://www.ip2location.com/' + ip],
   ['FFraud', ip => 'https://api.ffraud.com/public/ip/' + ip],
   ['IPQuery', ip => 'https://api.ipquery.io/' + ip],
-  ['ips.al', ip => 'https://ips.al/api/report/' + ip]
+  ['ips.al', ip => 'https://ips.al/api/report/' + ip, 'reputation'],
+  ['Net.Coffee', ip => 'https://ip.net.coffee/api/iprisk/' + encodeURIComponent(ip), 'reputation']
 ];
 const cache = new Map();
 async function lookup(ip, path) {
@@ -271,10 +286,10 @@ async function lookup(ip, path) {
   const prior = cache.get(key);
   if (prior && Date.now() - prior.at < 120000) return { ...prior, cached: true };
   const at = Date.now();
-  const readings = await Promise.all(providers.map(async ([name, url]) => {
+  const readings = await Promise.all(providers.map(async ([name, url, direction = 'risk']) => {
     const res = await http(url(ip), { path, seconds: 7 });
     const data = res.data ? parseReputation(name, res.data, ip) : null;
-    return { name, direction: name === 'ips.al' ? 'reputation' : 'risk', ...data,
+    return { name, direction, ...data,
       error: data?.score != null ? null : (res.error || '平台未返回数值') };
   }));
   const result = { ip, at, readings };

@@ -25,6 +25,22 @@ test('reputation preserves a real zero and rejects unrelated answers', () => {
   assert.equal(parseReputation('IP2Location','<b>Fraud Score</b> 99 8.8.8.8','8.8.8.8').score, 99);
 });
 
+test('Net.Coffee preserves upstream trust scores and rejects mismatches or invalid data', () => {
+  const profile = { trust_score: 0, is_datacenter: true, is_proxy: false,
+    country: 'United States', region: 'California', city: 'Los Angeles', asn: 13335, asOrganization: 'Cloudflare' };
+  const parsed = parseReputation('Net.Coffee', JSON.stringify(profile), '1.1.1.1');
+  assert.equal(parsed.score, 0);
+  assert.equal(parsed.datacenter, true);
+  assert.equal(parsed.proxy, false);
+  assert.equal(parsed.asn, 'AS13335');
+  assert.equal(parsed.region, 'United States · California · Los Angeles');
+  const ipv6 = parseReputation('Net.Coffee', JSON.stringify({ ...profile, ip: '2606:4700:4700:0::1111' }), '2606:4700:4700::1111');
+  assert.equal(ipv6.score, 0);
+  assert.equal(parseReputation('Net.Coffee', JSON.stringify({ ...profile, ip: '8.8.8.8' }), '1.1.1.1'), null);
+  assert.equal(parseReputation('Net.Coffee', '{"trust_score":101}', '1.1.1.1'), null);
+  assert.equal(parseReputation('Net.Coffee', '<html>unavailable</html>', '1.1.1.1'), null);
+});
+
 test('leak assessment keeps missing observations, explicit proxies and network changes inconclusive', () => {
   const input = {
     exits: [{family: 6, ips:['2001:4860::1']}], observedDns:{resolvers:[]}, path:{kind:'route'},

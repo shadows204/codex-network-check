@@ -1,5 +1,5 @@
 import { App, applyDocumentTheme, applyHostStyleVariables } from '@modelcontextprotocol/ext-apps';
-const app = new App({ name: 'Network Check', version: '0.1.1' });
+const app = new App({ name: 'Network Check', version: '0.1.2' });
 const $ = id => document.getElementById(id);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const stages = { local: '正在读取本机网络设置…', outlets: '正在探测公网出口和目标网站 DNS…', reputation: '正在查出口 IP 信誉…' };

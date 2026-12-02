@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { canonicalIP, scan } from './network.mjs';
 import { load, save, normalizePolicy } from './storage.mjs';
 
-const server = new McpServer({ name: 'network-check', version: '0.1.1' });
+const server = new McpServer({ name: 'network-check', version: '0.1.2' });
 const panel = 'ui://network-check/panel.html';
 const readOnly = { readOnlyHint: true, destructiveHint: false };
 const appOnly = { ui: { visibility: ['app'] } };

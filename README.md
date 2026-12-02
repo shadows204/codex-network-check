@@ -21,7 +21,7 @@ DNS 观测通过随机测试名和 dnscheck.tools 的权威服务器完成。配
 
 目标网站检测使用系统 DNS，不访问这些网站。Fake-IP 路由可验证本机隧道接管。后续由哪个递归解析器查询目标域名，取决于代理软件和节点；随机域名的外部观测独立保留。
 
-地区和运营商以 IPQuery 与 FFraud 的可用结果并列显示。Scamalytics、IP2Location、FFraud 和 IPQuery 是风险分，越低越好。ips.al 是综合信誉分，越高越好。超时、限流、验证失败和平台无分数均单独显示。
+地区、ASN 和运营商以各平台可用的结果并列显示。Scamalytics、IP2Location、FFraud 和 IPQuery 是风险分，越低越好。ips.al 与 [Net.Coffee](https://ip.net.coffee/ip/) 是信誉或信任分，越高越好。Net.Coffee 的结果位于每个出口 IP 的评分表末尾，也随 JSON 报告导出。超时、限流、连接失败和平台无分数均单独显示。
 
 完整检测会访问 ipify、icanhazip、dnscheck.tools，以及上述信誉服务。信誉服务接收待查公网 IP。接口地址、路由和预期规则由本机读取或保存。插件不读取 FlClash 配置或凭据，不安装后台守护进程。手动保存的策略和直连基准位于 `~/Library/Application Support/Codex Network Check/policy.json`。
 

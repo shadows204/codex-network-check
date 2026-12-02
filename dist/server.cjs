@@ -36953,6 +36953,23 @@ function parseReputation(provider, body, ip) {
     return { score: score(Number(matched[1]), provider === "IP2Location" ? 99 : 100) };
   }
   const result2 = json2(body);
+  if (provider === "Net.Coffee") {
+    if (!result2 || result2.success === false || result2.ip != null && canonicalIP(result2.ip) !== ip) return null;
+    const trust = score(result2.trust_score);
+    if (trust == null) return null;
+    return {
+      score: trust,
+      datacenter: flag(result2.is_datacenter),
+      proxy: flag(result2.is_proxy),
+      vpn: flag(result2.is_vpn),
+      tor: flag(result2.is_tor),
+      abuse: flag(result2.is_abuser),
+      region: [...new Set([result2.country, result2.region, result2.city].map(label).filter(Boolean))].join(" \xB7 ") || null,
+      country: label(result2.countryCode),
+      asn: typeof result2.asn === "number" ? "AS" + result2.asn : label(result2.asn),
+      provider: label(result2.asOrganization)
+    };
+  }
   if (!result2 || canonicalIP(result2.ip) !== ip || result2.success === false) return null;
   if (provider === "FFraud") return {
     score: score(result2.fraud_score),
@@ -36987,7 +37004,8 @@ var providers = [
   ["IP2Location", (ip) => "https://www.ip2location.com/" + ip],
   ["FFraud", (ip) => "https://api.ffraud.com/public/ip/" + ip],
   ["IPQuery", (ip) => "https://api.ipquery.io/" + ip],
-  ["ips.al", (ip) => "https://ips.al/api/report/" + ip]
+  ["ips.al", (ip) => "https://ips.al/api/report/" + ip, "reputation"],
+  ["Net.Coffee", (ip) => "https://ip.net.coffee/api/iprisk/" + encodeURIComponent(ip), "reputation"]
 ];
 var cache = /* @__PURE__ */ new Map();
 async function lookup(ip, path) {
@@ -36995,12 +37013,12 @@ async function lookup(ip, path) {
   const prior = cache.get(key);
   if (prior && Date.now() - prior.at < 12e4) return { ...prior, cached: true };
   const at = Date.now();
-  const readings = await Promise.all(providers.map(async ([name, url2]) => {
+  const readings = await Promise.all(providers.map(async ([name, url2, direction = "risk"]) => {
     const res = await http(url2(ip), { path, seconds: 7 });
     const data = res.data ? parseReputation(name, res.data, ip) : null;
     return {
       name,
-      direction: name === "ips.al" ? "reputation" : "risk",
+      direction,
       ...data,
       error: data?.score != null ? null : res.error || "\u5E73\u53F0\u672A\u8FD4\u56DE\u6570\u503C"
     };
@@ -37126,7 +37144,7 @@ async function save(data) {
 }
 
 // src/server.mjs
-var server = new McpServer({ name: "network-check", version: "0.1.1" });
+var server = new McpServer({ name: "network-check", version: "0.1.2" });
 var panel = "ui://network-check/panel.html";
 var readOnly = { readOnlyHint: true, destructiveHint: false };
 var appOnly = { ui: { visibility: ["app"] } };
